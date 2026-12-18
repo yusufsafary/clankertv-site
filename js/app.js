@@ -53,7 +53,7 @@ function beep() {
   } catch {}
 }
 async function fetchJson(url) {
-  const res = await fetch(url, { headers: { accept: 'application/json' } });
+  const res = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(9000) });
   if (!res.ok) throw new Error('Request failed: ' + res.status);
   return res.json();
 }
@@ -103,8 +103,8 @@ function renderHero() {
   if (screen) screen.classList.toggle('alarm', Boolean(move));
   $('#cam-label').textContent = 'CAM ' + String(cam.rank).padStart(2, '0');
   const screenImg = $('#screen-img');
-  screenImg.onerror = () => { screenImg.onerror = null; screenImg.src = '/img/logo.svg?v=3'; };
-  screenImg.src = cam.image || '/img/logo.svg?v=3';
+  screenImg.onerror = () => { screenImg.onerror = null; screenImg.src = '/img/logo.svg?v=4'; };
+  screenImg.src = cam.image || '/img/logo.svg?v=4';
   $('#screen-img').alt = cam.symbol + ' logo';
   $('#screen-symbol').textContent = '$' + cam.symbol;
   $('#screen-sub').textContent = cam.status + ' · DEV HOLDS ' + cam.devPct.toFixed(2) + '%';
@@ -148,7 +148,7 @@ function renderCams() {
   const rows = rankedCams.filter(c => activeFilter === 'ALL' || c.status === activeFilter);
   list.innerHTML = rows.length ? rows.map(cam =>
     '<div><button class="cam-row" type="button" data-cam="' + esc(cam.contract) + '" aria-expanded="false">' +
-    '<img src="' + esc(cam.image || '/img/logo.svg?v=3') + '" width="46" height="46" alt="" loading="lazy" onerror="this.src=\'/img/logo.svg?v=3\'">' +
+    '<img src="' + esc(cam.image || '/img/logo.svg?v=4') + '" width="46" height="46" alt="" loading="lazy" onerror="this.src=\'/img/logo.svg?v=4\'">' +
     '<span class="cam-main"><span class="cam-name">$' + esc(cam.symbol) + '</span><span class="cam-sub">dev holds ' + cam.devPct.toFixed(2) + '% · ' + money(cam.volumeH1) + ' vol 1h</span></span>' +
     '<span class="status ' + cam.status.toLowerCase() + '"><i></i>' + cam.status + '</span></button>' +
     '<div class="detail" id="detail-' + esc(cam.contract) + '">' + detailHtml(cam) + '</div></div>'
@@ -229,10 +229,13 @@ async function loadLive() {
   try {
     if (status) status.textContent = 'READING BASE…';
     liveData = await fetchJson(API + '/cams');
-    rankedCams = await enrichMarket(liveData.cams || []);
+    rankedCams = (liveData.cams || []).slice(0, 10).map((cam, i) => ({ ...cam, rank: i + 1 }));
     renderHero();
     renderCams();
     renderAlarms();
+    rankedCams = await enrichMarket(liveData.cams || []);
+    renderHero();
+    renderCams();
     if (status) status.textContent = 'BLOCK ' + Number(liveData.block || 0).toLocaleString() + ' · UPDATED ' + new Date(liveData.updatedAt).toLocaleTimeString();
     const newest = liveData.alarms?.[0]?.tx || '';
     if (newest && newest !== lastAlarmTx) {
@@ -345,17 +348,185 @@ document.addEventListener('DOMContentLoaded', () => {
       ? '<div class="notice"><b>Official contract.</b> Address matches ClankerTV launch record.</div>'
       : '<div class="notice red"><b>Imitation warning.</b> Address does not match official contract.</div>';
   });
-  const screen = $('#screen');
-  if (screen) {
-    screen.addEventListener('pointermove', e => {
-      const r = screen.getBoundingClientRect();
-      const x = ((e.clientX - r.left) / r.width - .5) * 34;
-      const y = ((e.clientY - r.top) / r.height - .5) * 20;
-      $('.pupil', screen).style.transform = 'translate(' + x + 'px,' + y + 'px)';
-    });
-    screen.addEventListener('pointerleave', () => { $('.pupil', screen).style.transform = ''; });
-  }
+  initCamVideo();
 });
+
+function initCamVideo() {
+  const screen = $('#screen');
+  const canvas = $('#cam-video');
+  if (!screen || !canvas) return;
+  const ctx = canvas.getContext('2d');
+  const btn = $('#feed-btn');
+  const timeEl = $('#cam-time');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w = 0, h = 0, raf = 0, running = !reduced, visible = true;
+  let gazeX = -0.78, gazeY = -0.12, lastT = 0, targetX = null, targetY = null, pointerUntil = 0;
+
+  function resize() {
+    const r = screen.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = Math.max(280, Math.round(r.width));
+    h = Math.max(180, Math.round(r.height));
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!running) draw(performance.now() / 1000);
+  }
+  function corner(x, y, dx, dy, len) {
+    ctx.beginPath();
+    ctx.moveTo(x + dx * len, y);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x, y + dy * len);
+    ctx.stroke();
+  }
+  function draw(t) {
+    const alarm = screen.classList.contains('alarm');
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    if (alarm) { bg.addColorStop(0, '#f0442a'); bg.addColorStop(1, '#a8160a'); }
+    else { bg.addColorStop(0, '#0a63ff'); bg.addColorStop(.55, '#0052ff'); bg.addColorStop(1, '#0036ad'); }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // moving surveillance grid
+    ctx.strokeStyle = 'rgba(255,255,255,.10)';
+    ctx.lineWidth = 1;
+    const gap = 44, shift = (t * 9) % gap;
+    ctx.beginPath();
+    for (let x = -gap + shift; x < w + gap; x += gap) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = 0; y < h; y += gap) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
+
+    // radar rings behind eye
+    const cx = w / 2, cy = h * .44;
+    const rx = Math.min(w * .305, 172), ry = rx * .565;
+    ctx.strokeStyle = 'rgba(255,255,255,.16)';
+    for (let i = 1; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx + i * 26 + Math.sin(t * 1.4 + i) * 3, ry + i * 15, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // autonomous gaze: scan, hold, dart. Pointer overrides briefly.
+    let wantX, wantY;
+    if (targetX !== null && performance.now() < pointerUntil) { wantX = targetX; wantY = targetY; }
+    else {
+      const cycle = t % 7.2;
+      if (cycle < 2.1) { wantX = -0.78; wantY = -0.12; }
+      else if (cycle < 3.0) { wantX = -0.78 + (cycle - 2.1) / .9 * 1.56; wantY = .18; }
+      else if (cycle < 5.0) { wantX = .78; wantY = -.18; }
+      else if (cycle < 5.7) { wantX = .78 - (cycle - 5.0) / .7 * .78; wantY = 0; }
+      else { wantX = Math.sin(t * 2.2) * .16; wantY = Math.cos(t * 1.7) * .12; }
+    }
+    const dt = Math.min(.25, Math.max(.001, t - lastT || .016));
+    lastT = t;
+    const alpha = 1 - Math.exp(-dt * 7);
+    gazeX += (wantX - gazeX) * alpha;
+    gazeY += (wantY - gazeY) * alpha;
+
+    // blink every ~3.9s
+    const blinkPhase = t % 3.9;
+    const blink = blinkPhase > 3.68 ? Math.sin((blinkPhase - 3.68) / .22 * Math.PI) : 0;
+    const open = Math.max(.06, 1 - blink * .94);
+
+    // eye body, clipped so iris stays inside
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry * open, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+    const ix = cx + gazeX * rx * .46;
+    const iy = cy + gazeY * ry * .42;
+    const ir = ry * .74;
+    ctx.fillStyle = '#0a1633';
+    ctx.beginPath(); ctx.arc(ix, iy, ir, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ix, iy, ir * .72, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = alarm ? '#ffffff' : '#ff3b30';
+    ctx.beginPath(); ctx.arc(ix, iy, ir * .27 * (1 + Math.sin(t * 4) * .08), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.beginPath(); ctx.arc(ix - ir * .34, iy - ir * .36, ir * .10, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry * open, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // tracking reticle follows iris
+    const ix2 = cx + gazeX * rx * .46, iy2 = cy + gazeY * ry * .42, box = ry * .98;
+    ctx.strokeStyle = alarm ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.72)';
+    ctx.lineWidth = 2;
+    corner(ix2 - box, iy2 - box * .72, 1, 1, 18);
+    corner(ix2 + box, iy2 - box * .72, -1, 1, 18);
+    corner(ix2 - box, iy2 + box * .72, 1, -1, 18);
+    corner(ix2 + box, iy2 + box * .72, -1, -1, 18);
+    // scan sweep
+    const sweepX = ((t * .16) % 1.25 - .12) * w;
+    const sweep = ctx.createLinearGradient(sweepX - 70, 0, sweepX + 70, 0);
+    sweep.addColorStop(0, 'rgba(255,255,255,0)');
+    sweep.addColorStop(.5, 'rgba(255,255,255,.16)');
+    sweep.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sweep;
+    ctx.fillRect(sweepX - 70, 0, 140, h);
+
+    // light video noise
+    ctx.fillStyle = 'rgba(255,255,255,.13)';
+    for (let i = 0; i < 55; i++) {
+      const nx = (Math.sin(i * 127.1 + Math.floor(t * 24) * 311.7) * 43758.5453) % 1;
+      const ny = (Math.sin(i * 269.5 + Math.floor(t * 24) * 183.3) * 28001.8384) % 1;
+      ctx.fillRect(Math.abs(nx) * w, Math.abs(ny) * h, 1.4, 1.4);
+    }
+
+    // alarm glitch slices
+    if (alarm && Math.sin(t * 13) > .72) {
+      ctx.fillStyle = 'rgba(255,255,255,.20)';
+      ctx.fillRect(0, h * (.22 + (Math.sin(t * 29) * .5 + .5) * .45), w, 3);
+      ctx.fillStyle = 'rgba(10,22,51,.22)';
+      ctx.fillRect(0, h * (.3 + (Math.cos(t * 23) * .5 + .5) * .4), w, 5);
+    }
+  }
+  function frame(now) {
+    if (!running || !visible || document.hidden) { raf = 0; return; }
+    draw(now / 1000);
+    raf = requestAnimationFrame(frame);
+  }
+  function start() {
+    if (running && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame);
+  }
+  function setRunning(next) {
+    running = next;
+    if (btn) {
+      btn.textContent = running ? 'PAUSE FEED' : 'PLAY FEED';
+      btn.setAttribute('aria-pressed', String(!running));
+    }
+    if (running) start();
+    else if (raf) { cancelAnimationFrame(raf); raf = 0; draw(performance.now() / 1000); }
+  }
+  btn?.addEventListener('click', () => setRunning(!running));
+  screen.addEventListener('pointermove', e => {
+    const r = screen.getBoundingClientRect();
+    targetX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 2));
+    targetY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .5) * 2));
+    pointerUntil = performance.now() + 1800;
+  });
+  screen.addEventListener('pointerleave', () => { targetX = null; targetY = null; });
+  new ResizeObserver(resize).observe(screen);
+  new IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+    start();
+  }, { threshold: .08 }).observe(screen);
+  document.addEventListener('visibilitychange', start);
+  function tickClock() {
+    if (timeEl) timeEl.textContent = new Date().toISOString().slice(11, 19) + ' UTC';
+  }
+  tickClock();
+  setInterval(tickClock, 500);
+  resize();
+  setRunning(running);
+}
 
 (function initCountdowns() {
   $$('[data-countdown]').forEach(el => {
