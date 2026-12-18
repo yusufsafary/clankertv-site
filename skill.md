@@ -7,4 +7,4 @@ Use ClankerTV to watch dev wallets behind Clanker launches on Base.
 - Custom camera API: https://clankertv-api.houseartbase.workers.dev/custom?contract=CONTRACT&dev=DEV_WALLET
 Labels: MOVED, STILL, WATCH, SOLD, EMPTY.
 Movement alone never proves intent. Always open transaction proof before acting.
-Token status: not launched. No official contract yet.
+Token status: not launched yet. Launch today 18 December 2026, 15:00 UTC, on Clanker, Base. No official contract yet.

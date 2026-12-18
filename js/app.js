@@ -103,8 +103,8 @@ function renderHero() {
   if (screen) screen.classList.toggle('alarm', Boolean(move));
   $('#cam-label').textContent = 'CAM ' + String(cam.rank).padStart(2, '0');
   const screenImg = $('#screen-img');
-  screenImg.onerror = () => { screenImg.onerror = null; screenImg.src = '/img/logo.svg?v=1'; };
-  screenImg.src = cam.image || '/img/logo.svg?v=1';
+  screenImg.onerror = () => { screenImg.onerror = null; screenImg.src = '/img/logo.svg?v=3'; };
+  screenImg.src = cam.image || '/img/logo.svg?v=3';
   $('#screen-img').alt = cam.symbol + ' logo';
   $('#screen-symbol').textContent = '$' + cam.symbol;
   $('#screen-sub').textContent = cam.status + ' · DEV HOLDS ' + cam.devPct.toFixed(2) + '%';
@@ -148,7 +148,7 @@ function renderCams() {
   const rows = rankedCams.filter(c => activeFilter === 'ALL' || c.status === activeFilter);
   list.innerHTML = rows.length ? rows.map(cam =>
     '<div><button class="cam-row" type="button" data-cam="' + esc(cam.contract) + '" aria-expanded="false">' +
-    '<img src="' + esc(cam.image || '/img/logo.svg?v=1') + '" width="46" height="46" alt="" loading="lazy" onerror="this.src=\'/img/logo.svg?v=1\'">' +
+    '<img src="' + esc(cam.image || '/img/logo.svg?v=3') + '" width="46" height="46" alt="" loading="lazy" onerror="this.src=\'/img/logo.svg?v=3\'">' +
     '<span class="cam-main"><span class="cam-name">$' + esc(cam.symbol) + '</span><span class="cam-sub">dev holds ' + cam.devPct.toFixed(2) + '% · ' + money(cam.volumeH1) + ' vol 1h</span></span>' +
     '<span class="status ' + cam.status.toLowerCase() + '"><i></i>' + cam.status + '</span></button>' +
     '<div class="detail" id="detail-' + esc(cam.contract) + '">' + detailHtml(cam) + '</div></div>'
@@ -356,3 +356,28 @@ document.addEventListener('DOMContentLoaded', () => {
     screen.addEventListener('pointerleave', () => { $('.pupil', screen).style.transform = ''; });
   }
 });
+
+(function initCountdowns() {
+  $$('[data-countdown]').forEach(el => {
+    const target = Date.parse(el.dataset.countdown);
+    if (!Number.isFinite(target)) return;
+    const h = $('[data-cd="h"]', el), m = $('[data-cd="m"]', el), s = $('[data-cd="s"]', el);
+    const note = $('[data-cd-note]', el);
+    const pad = n => String(n).padStart(2, '0');
+    function tick() {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        h.textContent = '00'; m.textContent = '00'; s.textContent = '00';
+        el.classList.add('done');
+        if (note) note.textContent = 'Launch window open. Official contract appears here after deploy.';
+        return;
+      }
+      const total = Math.floor(diff / 1000);
+      h.textContent = pad(Math.floor(total / 3600));
+      m.textContent = pad(Math.floor(total % 3600 / 60));
+      s.textContent = pad(total % 60);
+      setTimeout(tick, 250);
+    }
+    tick();
+  });
+})();

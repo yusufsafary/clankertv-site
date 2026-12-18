@@ -9,5 +9,5 @@ Token: https://clankertv.fun/token
 Docs: https://clankertv.fun/docs
 Swap checker: https://clankertv.fun/swap
 Public camera API: https://clankertv-api.houseartbase.workers.dev/cams
-Token status: not launched. No official contract yet.
+Token status: not launched yet. Launch today 18 December 2026, 15:00 UTC, on Clanker, Base. No official contract yet.
 Planned tax: 5%.
