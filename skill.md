@@ -1,6 +1,7 @@
 # ClankerTV agent skill
 Use ClankerTV to watch dev wallets behind Clanker launches on Base.
 - Live cameras: https://clankertv.fun/
+- X: https://x.com/clankertv
 - Alarm log: https://clankertv.fun/alarms
 - Public API: https://clankertv-api.houseartbase.workers.dev/cams
 - Custom camera API: https://clankertv-api.houseartbase.workers.dev/custom?contract=CONTRACT&dev=DEV_WALLET
