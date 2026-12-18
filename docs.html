@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Docs · ClankerTV</title>
+<meta name="description" content="ClankerTV status labels, data sources, refresh rhythm, and API.">
+<link rel="canonical" href="https://clankertv.fun/docs">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ClankerTV">
+<meta property="og:title" content="Docs · ClankerTV">
+<meta property="og:description" content="ClankerTV status labels, data sources, refresh rhythm, and API.">
+<meta property="og:url" content="https://clankertv.fun/docs">
+<meta property="og:image" content="https://clankertv.fun/img/og.png?v=1">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/logo.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css?v=1">
+</head>
+<body data-page="">
+<header class="topbar"><div class="wrap topbar-in">
+<a class="brand" href="/" aria-label="ClankerTV home"><img src="/img/logo.svg?v=1" width="38" height="38" alt=""><span class="wordmark">Clanker <span>TV</span></span></a>
+<nav class="mainnav" aria-label="Main navigation"><a href="/" class="">CAMS</a><a href="/alarms" class="">ALARMS</a><a href="/spotters" class="">SPOTTERS</a><a href="/token" class="">TOKEN</a><a href="/docs" class="active">DOCS</a><a href="/about" class="">ABOUT</a></nav>
+<div class="live-pill"><i></i>LIVE</div>
+</div></header>
+<main><section class="page-hero"><div class="wrap"><div class="eyebrow">DOCS</div><h1>Read every signal.</h1><p class="lede">Status labels, data sources, refresh rhythm, and proof paths for ClankerTV cameras.</p></div></section>
+<section class="section"><div class="wrap prose">
+<h2>Status labels</h2>
+<ul><li><b>MOVED:</b> dev transfer at or above 0.10% supply inside one-hour window.</li>
+<li><b>STILL:</b> dev wallet holds at least 2% supply and no qualifying move appears.</li>
+<li><b>WATCH:</b> dev balance is below 2%, or a smaller move appears.</li>
+<li><b>SOLD:</b> dev balance is near zero after dev allocation or movement.</li>
+<li><b>EMPTY:</b> dev wallet holds near-zero liquid balance.</li></ul>
+<h2>Data sources</h2>
+<ul><li>Clanker public token feed for launches and dev admin wallets.</li><li>Base RPC for balances and ERC-20 transfer logs.</li><li>DexScreener for market activity in browser.</li><li>BaseScan for transaction and wallet proof.</li></ul>
+<h2>Refresh</h2><p>Cameras refresh every 30 seconds. Alarm window covers latest 1,800 Base blocks, roughly one hour.</p>
+<h2>Custom camera</h2><p>Enter any Base ERC-20 contract plus dev wallet on home page. Balance, supply, market data, and recent dev transfers load live.</p>
+<h2>API</h2><p>Public camera feed: <a href="https://clankertv-api.houseartbase.workers.dev/cams" target="_blank" rel="noopener">clankertv-api.houseartbase.workers.dev/cams</a>. Custom camera endpoint accepts contract and dev query parameters.</p>
+</div></section></main>
+<footer class="footer"><div class="wrap">
+<div class="footer-grid">
+<div><div class="wordmark">Clanker <span>TV</span></div><p>Every dev is on camera. Live dev-wallet surveillance for Clanker launches on Base.</p>
+<div class="brands" style="justify-content:flex-start;padding:12px 0 0">
+<span class="b"><img src="/img/brand/clanker.png?v=1" width="18" height="18" alt="">CLANKER</span>
+<span class="b"><img src="/img/brand/base.svg?v=1" width="18" height="18" alt="">BASE</span>
+</div></div>
+<div><h3>PROJECT</h3><a href="/">Cameras</a><a href="/alarms">Alarms</a><a href="/spotters">Spotters</a><a href="/token">Token</a><a href="/tokenomics">Tokenomics</a><a href="/whitepaper">Whitepaper</a></div>
+<div><h3>LEGAL</h3><a href="/about">About</a><a href="/terms">Terms of Use</a><a href="/privacy">Privacy Policy</a><a href="/disclaimer">Disclaimer</a><a href="/cookies">Cookies</a></div>
+<div><h3>CONTRACTS</h3><a href="/swap">Swap checker</a><a href="/docs">Docs</a><a href="https://clanker.world" target="_blank" rel="noopener">Clanker ↗</a><a href="https://basescan.org" target="_blank" rel="noopener">BaseScan ↗</a><span style="display:block;padding:6px 0;color:#98a2ba">Token not launched</span></div>
+</div>
+<div class="footer-bottom">ClankerTV reads public on-chain data. Wallet movement alone never proves intent. Nothing here is financial advice.</div>
+</div></footer>
+<nav class="bottomnav" aria-label="Mobile navigation"><a href="/" class="">CAMS</a><a href="/alarms" class="">ALARMS</a><a href="/spotters" class="">SPOTTERS</a><a href="/token" class="">TOKEN</a></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/js/app.js?v=1" defer></script>
+</body>
+</html>

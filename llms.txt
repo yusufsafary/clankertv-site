@@ -1,0 +1,12 @@
+# ClankerTV
+Every dev is on camera.
+Live dev-wallet surveillance for Clanker launches on Base.
+Home: https://clankertv.fun/
+Alarms: https://clankertv.fun/alarms
+Spotters: https://clankertv.fun/spotters
+Token: https://clankertv.fun/token
+Docs: https://clankertv.fun/docs
+Swap checker: https://clankertv.fun/swap
+Public camera API: https://clankertv-api.houseartbase.workers.dev/cams
+Token status: not launched. No official contract yet.
+Planned tax: 5%.

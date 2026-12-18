@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ClankerTV · Every dev is on camera</title>
+<meta name="description" content="Live dev-wallet surveillance for Clanker launches on Base. Movement triggers alarm. Proof stays public.">
+<link rel="canonical" href="https://clankertv.fun/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ClankerTV">
+<meta property="og:title" content="ClankerTV · Every dev is on camera">
+<meta property="og:description" content="Live dev-wallet surveillance for Clanker launches on Base. Movement triggers alarm. Proof stays public.">
+<meta property="og:url" content="https://clankertv.fun/">
+<meta property="og:image" content="https://clankertv.fun/img/og.png?v=1">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/logo.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css?v=1">
+</head>
+<body data-page="home">
+<header class="topbar"><div class="wrap topbar-in">
+<a class="brand" href="/" aria-label="ClankerTV home"><img src="/img/logo.svg?v=1" width="38" height="38" alt=""><span class="wordmark">Clanker <span>TV</span></span></a>
+<nav class="mainnav" aria-label="Main navigation"><a href="/" class="active">CAMS</a><a href="/alarms" class="">ALARMS</a><a href="/spotters" class="">SPOTTERS</a><a href="/token" class="">TOKEN</a><a href="/docs" class="">DOCS</a><a href="/about" class="">ABOUT</a></nav>
+<div class="live-pill"><i></i>LIVE</div>
+</div></header>
+<main>
+<section class="hero"><div class="wrap hero-grid">
+<div>
+<div class="eyebrow">DEV SURVEILLANCE · BASE</div>
+<h1>Every dev is <em>on camera.</em></h1>
+<p class="lede">ClankerTV watches dev wallets behind live Clanker launches. <b>Movement triggers alarm.</b> Proof stays public.</p>
+<div class="brands" style="justify-content:flex-start;padding:24px 0 0">
+<span class="b"><img src="/img/brand/clanker.png?v=1" width="18" height="18" alt="">CLANKER</span>
+<span class="b"><img src="/img/brand/base.svg?v=1" width="18" height="18" alt="">BASE</span>
+</div>
+</div>
+<div>
+<section class="screen" id="screen" aria-label="Live dev camera">
+<div class="cam-label" id="cam-label">CAM 01</div>
+<div class="rec"><i></i>REC</div>
+<div class="eye"><div class="pupil"></div></div>
+<div class="screen-token"><img id="screen-img" src="/img/logo.svg?v=1" width="42" height="42" alt=""><div><b id="screen-symbol">Loading</b><span id="screen-sub">READING BASE</span></div></div>
+</section>
+<section class="alert-panel" style="margin-top:22px">
+<div class="kicker" id="alert-kicker">NOW WATCHING</div>
+<h2 class="alert-title" id="alert-token">Live cameras</h2>
+<p class="meta" id="alert-meta">Reading Clanker launches, dev balances, and transfer logs from Base.</p>
+<div class="actions">
+<button class="btn primary" id="alarm-btn" type="button">ARM ALARM</button>
+<a class="btn" id="proof-btn" href="https://basescan.org" target="_blank" rel="noopener">DEV WALLET ↗</a>
+</div>
+</section>
+</div>
+</div></section>
+<section class="wrap">
+<div class="toolbar"><h2>Camera wall</h2><div style="display:flex;gap:8px;align-items:center"><span class="small mono" id="live-status">LOADING</span><button class="chip" id="sound-btn" type="button">SOUND OFF</button><button class="chip" id="refresh-btn" type="button">REFRESH</button></div></div>
+<div class="filters" aria-label="Camera filters">
+<button class="chip active" data-filter="ALL" type="button">ALL</button>
+<button class="chip" data-filter="MOVED" type="button">MOVED</button>
+<button class="chip" data-filter="STILL" type="button">STILL</button>
+<button class="chip" data-filter="WATCH" type="button">WATCH</button>
+<button class="chip" data-filter="SOLD" type="button">SOLD</button>
+<button class="chip" data-filter="EMPTY" type="button">EMPTY</button>
+</div>
+<div class="cam-list" id="cam-list"><p class="loading">LOADING LIVE CAMERAS…</p></div>
+<p class="small" style="margin-top:16px">Ranking blends one-hour market activity, launch age, and dev movement. Tap any camera for proof links and market detail.</p>
+</section>
+<section class="section"><div class="wrap">
+<div class="section-head"><div class="eyebrow">CUSTOM CAMERA</div><h2>Watch any dev.</h2><p class="lede">Paste a Base token contract and dev wallet. ClankerTV opens a live camera from public chain data.</p></div>
+<div class="grid two">
+<form class="card form" id="custom-form">
+<label>TOKEN CONTRACT<input id="custom-contract" inputmode="text" autocomplete="off" required></label>
+<label>DEV WALLET<input id="custom-dev" inputmode="text" autocomplete="off" required></label>
+<button class="btn blue" type="submit">OPEN CAMERA</button>
+<div class="filters" id="pinned-list"></div>
+</form>
+<div id="custom-result"><div class="notice">Custom cameras read balance, supply, market data, and dev transfers from latest one-hour window.</div></div>
+</div>
+</div></section>
+<section class="section" style="padding-top:8px"><div class="wrap">
+<div class="section-head"><div class="eyebrow">HOW IT WORKS</div><h2>Simple. Public. Loud.</h2></div>
+<div class="grid three">
+<article class="card"><div class="num">01 · WATCH</div><h3>Cameras auto-load</h3><p>Fresh Clanker launches enter camera wall with dev balance and market activity.</p></article>
+<article class="card"><div class="num">02 · ALARM</div><h3>Dev moves, screen turns red</h3><p>Transfer logs from dev wallets become alarms with transaction proof.</p></article>
+<article class="card"><div class="num">03 · SPOT</div><h3>Press first, earn points</h3><p>Spotters record alarms, build score, and download proof cards.</p></article>
+</div>
+</div></section>
+</main>
+<footer class="footer"><div class="wrap">
+<div class="footer-grid">
+<div><div class="wordmark">Clanker <span>TV</span></div><p>Every dev is on camera. Live dev-wallet surveillance for Clanker launches on Base.</p>
+<div class="brands" style="justify-content:flex-start;padding:12px 0 0">
+<span class="b"><img src="/img/brand/clanker.png?v=1" width="18" height="18" alt="">CLANKER</span>
+<span class="b"><img src="/img/brand/base.svg?v=1" width="18" height="18" alt="">BASE</span>
+</div></div>
+<div><h3>PROJECT</h3><a href="/">Cameras</a><a href="/alarms">Alarms</a><a href="/spotters">Spotters</a><a href="/token">Token</a><a href="/tokenomics">Tokenomics</a><a href="/whitepaper">Whitepaper</a></div>
+<div><h3>LEGAL</h3><a href="/about">About</a><a href="/terms">Terms of Use</a><a href="/privacy">Privacy Policy</a><a href="/disclaimer">Disclaimer</a><a href="/cookies">Cookies</a></div>
+<div><h3>CONTRACTS</h3><a href="/swap">Swap checker</a><a href="/docs">Docs</a><a href="https://clanker.world" target="_blank" rel="noopener">Clanker ↗</a><a href="https://basescan.org" target="_blank" rel="noopener">BaseScan ↗</a><span style="display:block;padding:6px 0;color:#98a2ba">Token not launched</span></div>
+</div>
+<div class="footer-bottom">ClankerTV reads public on-chain data. Wallet movement alone never proves intent. Nothing here is financial advice.</div>
+</div></footer>
+<nav class="bottomnav" aria-label="Mobile navigation"><a href="/" class="active">CAMS</a><a href="/alarms" class="">ALARMS</a><a href="/spotters" class="">SPOTTERS</a><a href="/token" class="">TOKEN</a></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/js/app.js?v=1" defer></script>
+</body>
+</html>
